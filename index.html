@@ -1,0 +1,98 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Sorting Demo (CER)</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Arial, sans-serif; padding: 18px; }
+    .row { display:flex; align-items:flex-end; gap:6px; height:160px; margin: 14px 0; }
+    .bar { width: 24px; border: 1px solid #222; background: #ddd; }
+    .meta { margin-top: 10px; font-size: 14px; }
+    button { padding: 8px 12px; font-size: 14px; }
+    code { background:#f3f3f3; padding: 2px 4px; }
+  </style>
+</head>
+<body>
+  <h2>Observe the pattern. What rule might the computer be following?</h2>
+  <p>This program is reorganizing a list over time. Watch what changes from step to step.</p>
+
+  <div class="row" id="bars"></div>
+
+  <div class="meta">
+    <button id="toggle">Start</button>
+    <div>Values: <code id="values"></code></div>
+  </div>
+
+<script>
+  const START = [6, 1, 4, 2, 5, 3];
+
+  let arr, i, n;
+  let running = false;
+  let timer = null;
+
+  const barsEl = document.getElementById("bars");
+  const valuesEl = document.getElementById("values");
+  const toggleBtn = document.getElementById("toggle");
+
+  function reset() {
+    arr = START.slice();
+    i = 0;
+    n = arr.length;
+    render();
+  }
+
+  function render() {
+    barsEl.innerHTML = "";
+    const max = Math.max(...arr);
+
+    for (const v of arr) {
+      const b = document.createElement("div");
+      b.className = "bar";
+      b.style.height = (v / max * 130 + 10) + "px";
+      barsEl.appendChild(b);
+    }
+
+    valuesEl.textContent = JSON.stringify(arr);
+  }
+
+  function stepOnce() {
+    // sorting finished
+    if (n <= 1) {
+      clearInterval(timer);
+      running = false;
+      toggleBtn.textContent = "Start";
+      return;
+    }
+
+    if (i >= n - 1) {
+      i = 0;
+      n -= 1;
+    }
+
+    if (arr[i] > arr[i + 1]) {
+      const tmp = arr[i];
+      arr[i] = arr[i + 1];
+      arr[i + 1] = tmp;
+    }
+
+    i++;
+    render();
+  }
+
+  toggleBtn.addEventListener("click", () => {
+    if (!running) {
+      reset();
+      running = true;
+      toggleBtn.textContent = "Pause";
+      timer = setInterval(stepOnce, 1800);
+    } else {
+      clearInterval(timer);
+      running = false;
+      toggleBtn.textContent = "Start";
+    }
+  });
+
+  reset();
+</script>
+</body>
+</html>
